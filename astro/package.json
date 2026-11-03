@@ -1,0 +1,7 @@
+{
+  "name": "cms-blogdev-api2-static-builder",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": { "astro": "^7.4.2" }
+}

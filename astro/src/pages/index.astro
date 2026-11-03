@@ -1,0 +1,58 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import PublicationCard from "../components/PublicationCard.astro";
+import { loadSiteSnapshot } from "../data/snapshot.mjs";
+
+const site = loadSiteSnapshot();
+const isBlog = site.type === "blogdev";
+---
+
+<BaseLayout title={site.name} theme={site.theme}>
+  <Header siteName={site.name} isBlog={isBlog} />
+  <main>
+    {isBlog ? (
+      <>
+        <section class="hero" aria-labelledby="site-title">
+          <p class="eyebrow">Desarrollo de software</p>
+          <h1 id="site-title">{site.name}</h1>
+          <p>Publicaciones y notas tecnicas disponibles en esta revision publica.</p>
+          {site.posts.length > 0 && <a class="button" href="#publicaciones">Ver publicaciones</a>}
+        </section>
+        <section class="about" id="acerca" aria-labelledby="about-title">
+          <p class="eyebrow">Acerca del sitio</p>
+          <h2 id="about-title">{site.name}</h2>
+          <p>La informacion personal solo se publica cuando forma parte del contenido publico del sitio.</p>
+        </section>
+        <section id="publicaciones" aria-labelledby="posts-title">
+          <p class="eyebrow">Archivo publico</p>
+          <h2 id="posts-title">Publicaciones</h2>
+          {site.posts.length > 0 ? (
+            <div class="card-grid">
+              {site.posts.map((post) => <PublicationCard post={post} />)}
+            </div>
+          ) : <p class="empty">No hay publicaciones publicas en esta revision.</p>}
+        </section>
+      </>
+    ) : (
+      <>
+        <section class="hero landing-hero" aria-labelledby="site-title">
+          <p class="eyebrow">Portafolio profesional</p>
+          <h1 id="site-title">{site.name}</h1>
+          <p>Informacion profesional publicada para esta revision del sitio.</p>
+        </section>
+        {site.posts.length > 0 && (
+          <section aria-labelledby="projects-title">
+            <p class="eyebrow">Contenido publicado</p>
+            <h2 id="projects-title">Proyectos y notas</h2>
+            <div class="card-grid">
+              {site.posts.map((post) => <PublicationCard post={post} />)}
+            </div>
+          </section>
+        )}
+      </>
+    )}
+  </main>
+  <Footer siteName={site.name} />
+</BaseLayout>

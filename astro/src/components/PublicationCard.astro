@@ -1,0 +1,9 @@
+---
+const { post } = Astro.props;
+---
+
+<article class="card">
+  {post.category && <p class="eyebrow">{post.category.name}</p>}
+  <h3><a href={`/${post.slug}/`}>{post.title}</a></h3>
+  <a href={`/${post.slug}/`}>Leer publicacion</a>
+</article>

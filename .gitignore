@@ -1,0 +1,44 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.kdbx
+
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+
+# Node and Astro generated files
+node_modules/
+astro/node_modules/
+astro/.astro/
+astro/dist/
+astro/dist-*/
+
+# Local logs, data and temporary artifacts
+*.log
+logs/
+logs-automatizacion/
+var/
+artifacts/
+tmp/
+temp/
+*.tmp
+
+# Local databases and exports
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.sql.gz

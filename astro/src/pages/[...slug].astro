@@ -1,0 +1,28 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { loadSiteSnapshot } from "../data/snapshot.mjs";
+
+export function getStaticPaths() {
+  const site = loadSiteSnapshot();
+  if (site.type !== "blogdev") return [];
+  return site.posts.map((post) => ({ params: { slug: post.slug }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const site = loadSiteSnapshot();
+---
+
+<BaseLayout title={`${post.title} | ${site.name}`} theme={site.theme}>
+  <Header siteName={site.name} isBlog={true} />
+  <main>
+    <article class="article" aria-labelledby="post-title">
+      <a class="back-link" href="/">Volver a publicaciones</a>
+      {post.category && <p class="eyebrow">{post.category.name}</p>}
+      <h1 id="post-title">{post.title}</h1>
+      <div class="post-content" set:html={post.content}></div>
+    </article>
+  </main>
+  <Footer siteName={site.name} />
+</BaseLayout>
