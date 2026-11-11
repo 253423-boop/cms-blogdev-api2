@@ -1,0 +1,14 @@
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache
+.venv
+.env
+.git
+.gitignore
+tests
+var/artifacts/*
+astro/node_modules
+astro/.astro
+astro/dist*

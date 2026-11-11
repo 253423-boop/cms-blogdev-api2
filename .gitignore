@@ -1,3 +1,10 @@
+# Local documentation, automation scripts and test snapshots
+INFORME_*.md
+automatizar-api2*.ps1
+instrucciones-api2.txt
+referencias/
+astro/snapshot-prueba.json
+
 # Local configuration and credentials
 .env
 .env.*
@@ -7,6 +14,10 @@
 *.p12
 *.pfx
 *.kdbx
+*credentials*.json
+*service-account*.json
+*service_account*.json
+*secret*.json
 
 # Python environments and caches
 .venv/
