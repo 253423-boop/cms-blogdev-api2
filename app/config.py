@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     site_configs: dict[str, dict[str, str]] = {}
     vercel_api_base_url: str = "https://api.vercel.com"
     vercel_token: str = ""
+    start_workers: bool = True
 
     def site_config(self, sitio_id: UUID) -> dict[str, str] | None:
         return self.site_configs.get(str(sitio_id))

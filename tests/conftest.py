@@ -2,6 +2,7 @@ import os
 
 os.environ.setdefault("API2_DATABASE_URL", "sqlite://")
 os.environ.setdefault("API2_SERVICE_TOKEN", "test-service-token-that-is-at-least-32-chars")
+os.environ.setdefault("API2_START_WORKERS", "false")
 
 import pytest
 from fastapi.testclient import TestClient
