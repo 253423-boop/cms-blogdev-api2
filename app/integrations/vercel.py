@@ -65,7 +65,18 @@ class VercelHttpAdapter:
             raise AmbiguousDeploymentError(f"Vercel respondió {response.status_code}; el POST no se repetirá.")
         if response.status_code >= 400:
             raise VercelError(f"Vercel rechazó el despliegue ({response.status_code}).")
-        return self._parse(response.json())
+        deployment = self._parse(response.json())
+        if deployment.state == "READY" and self._target_url.rstrip("/") not in deployment.urls:
+            import time
+            for _ in range(6):
+                time.sleep(1)
+                try:
+                    rechecked = self.get_deployment(deployment.deployment_id)
+                    if self._target_url.rstrip("/") in rechecked.urls:
+                        return rechecked
+                except Exception:
+                    pass
+        return deployment
 
     def get_deployment(self, deployment_id: str) -> VercelDeployment:
         try:

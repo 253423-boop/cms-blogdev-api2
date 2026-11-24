@@ -164,3 +164,23 @@ def test_http_vercel_adapter_requires_https_and_encodes_artifact(tmp_path):
     assert adapter.create_deployment(tmp_path).url == "https://site.example"
     assert seen[0].url.path == "/v13/deployments"
     assert b'"encoding":"base64"' in seen[0].content
+
+
+def test_http_vercel_adapter_waits_for_async_alias_assignment(tmp_path):
+    (tmp_path / "index.html").write_text("<h1>ok</h1>", encoding="utf-8")
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        if request.url.path == "/v13/deployments" and request.method == "POST":
+            return httpx.Response(200, json={"id": "vercel-async", "projectId": "project", "readyState": "READY", "url": "hash.vercel.app", "alias": []})
+        elif request.url.path == "/v13/deployments/vercel-async" and request.method == "GET":
+            return httpx.Response(200, json={"id": "vercel-async", "projectId": "project", "readyState": "READY", "url": "hash.vercel.app", "alias": ["site.example"]})
+        return httpx.Response(404)
+
+    adapter = VercelHttpAdapter("https://vercel.test", "token", "project", "https://site.example",
+                                httpx.Client(base_url="https://vercel.test", transport=httpx.MockTransport(handler)))
+    res = adapter.create_deployment(tmp_path)
+    assert "https://site.example" in res.urls
+    assert len(calls) == 2
+

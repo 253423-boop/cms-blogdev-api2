@@ -3,6 +3,8 @@ import os
 os.environ.setdefault("API2_DATABASE_URL", "sqlite://")
 os.environ.setdefault("API2_SERVICE_TOKEN", "test-service-token-that-is-at-least-32-chars")
 os.environ.setdefault("API2_START_WORKERS", "false")
+os.environ.setdefault("API2_API1_BASE_URL", "https://api1.test")
+os.environ.setdefault("API2_API1_SERVICE_TOKEN", "test-api1-service-token-that-is-valid")
 
 import pytest
 from fastapi.testclient import TestClient
