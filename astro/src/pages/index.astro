@@ -2,52 +2,225 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-import PublicationCard from "../components/PublicationCard.astro";
 import { loadSiteSnapshot } from "../data/snapshot.mjs";
+import { formatSpanishDate, getExcerptFromHtml } from "../utils/format.js";
 
 const site = loadSiteSnapshot();
 const isBlog = site.type === "blogdev";
+
+const posts = site.posts || [];
+const latestPost = posts.length > 0 ? posts[0] : null;
+const olderPosts = posts.length > 1 ? posts.slice(1) : [];
+
+const pageTitle = isBlog
+  ? `${site.name} | BlogDev de Ingeniería y Desarrollo de Software`
+  : `${site.name} | Portafolio profesional`;
 ---
 
-<BaseLayout title={site.name} theme={site.theme}>
+<BaseLayout
+  title={pageTitle}
+  theme={site.theme}
+  siteUrl={site.siteUrl}
+  canonicalUrl={`${site.siteUrl}/`}
+>
   <Header siteName={site.name} isBlog={isBlog} />
   <main>
     {isBlog ? (
       <>
-        <section class="hero" aria-labelledby="site-title">
-          <p class="eyebrow">Desarrollo de software</p>
-          <h1 id="site-title">{site.name}</h1>
-          <p>Publicaciones y notas tecnicas disponibles en esta revision publica.</p>
-          {site.posts.length > 0 && <a class="button" href="#publicaciones">Ver publicaciones</a>}
-        </section>
-        <section class="about" id="acerca" aria-labelledby="about-title">
-          <p class="eyebrow">Acerca del sitio</p>
-          <h2 id="about-title">{site.name}</h2>
-          <p>La informacion personal solo se publica cuando forma parte del contenido publico del sitio.</p>
-        </section>
-        <section id="publicaciones" aria-labelledby="posts-title">
-          <p class="eyebrow">Archivo publico</p>
-          <h2 id="posts-title">Publicaciones</h2>
-          {site.posts.length > 0 ? (
-            <div class="card-grid">
-              {site.posts.map((post) => <PublicationCard post={post} />)}
+        <section class="hero" id="inicio" aria-labelledby="hero-title">
+          <div class="hero__inner container">
+            <div class="hero__content">
+              <p class="eyebrow hero__intro">Hola, soy Ivanna.</p>
+              <h1 id="hero-title">
+                <span>Construyo,</span>
+                <span>aprendo</span>
+                <span>y documento.</span>
+              </h1>
+              <p class="hero__description">
+                Soy estudiante de Ingeniería en Tecnologías de la Información e Innovación Digital. Este es mi BlogDev, donde documento lo que aprendo, creo y descubro durante mi formación como desarrolladora.
+              </p>
+              {latestPost ? (
+                <a class="button-link" href={`/${latestPost.slug}/`}>
+                  Ver vlog de hoy <span aria-hidden="true">&rarr;</span>
+                </a>
+              ) : (
+                <a class="button-link" href="#contacto">
+                  Conectemos <span aria-hidden="true">&rarr;</span>
+                </a>
+              )}
             </div>
-          ) : <p class="empty">No hay publicaciones publicas en esta revision.</p>}
+            <figure class="hero__media">
+              <img
+                src="/img/ivanna.jpeg"
+                width="1176"
+                height="882"
+                alt="Ivanna, estudiante de Ingeniería en Tecnologías de la Información e Innovación Digital"
+                fetchpriority="high"
+              />
+            </figure>
+          </div>
+        </section>
+
+        <section class="latest-entry" id="blog" aria-labelledby="latest-title">
+          <div class="latest-entry__inner container">
+            <div class="section-heading">
+              <p class="eyebrow">BlogDev</p>
+              <h2 id="latest-title">Vlog de hoy</h2>
+            </div>
+            {latestPost ? (
+              <article class="entry-preview">
+                <figure class="entry-preview__media">
+                  <img
+                    src={latestPost.coverImage || "/img/jetpack-compose.webp"}
+                    width="1200"
+                    height="1200"
+                    alt={latestPost.title}
+                    loading="lazy"
+                  />
+                </figure>
+                <div class="entry-preview__content">
+                  <p class="metadata">
+                    {latestPost.publishedAt && (
+                      <time datetime={latestPost.publishedAt}>
+                        {formatSpanishDate(latestPost.publishedAt)}
+                      </time>
+                    )}
+                    {latestPost.publishedAt && latestPost.category && (
+                      <span aria-hidden="true">/</span>
+                    )}
+                    {latestPost.category && <span>{latestPost.category.name}</span>}
+                  </p>
+                  <h3>{latestPost.title}</h3>
+                  <p>{latestPost.excerpt || getExcerptFromHtml(latestPost.content)}</p>
+                  <a class="text-link" href={`/${latestPost.slug}/`}>
+                    Ver vlog de hoy <span aria-hidden="true">&rarr;</span>
+                  </a>
+                </div>
+              </article>
+            ) : (
+              <p class="empty" style="padding: 2.5rem 0; color: var(--muted); font-size: 1.05rem;">
+                No hay publicaciones públicas en esta revisión.
+              </p>
+            )}
+          </div>
+        </section>
+
+        {olderPosts.length > 0 && (
+          <section class="older-entries" id="publicaciones-anteriores" aria-labelledby="older-title">
+            <div class="older-entries__inner container">
+              <div class="section-heading">
+                <p class="eyebrow">Archivo de publicaciones</p>
+                <h2 id="older-title">Publicaciones anteriores</h2>
+              </div>
+              <div class="older-entries__grid">
+                {olderPosts.map((post) => (
+                  <article class="older-card">
+                    <p class="metadata">
+                      {post.publishedAt && (
+                        <time datetime={post.publishedAt}>{formatSpanishDate(post.publishedAt)}</time>
+                      )}
+                      {post.publishedAt && post.category && <span aria-hidden="true">/</span>}
+                      {post.category && <span>{post.category.name}</span>}
+                    </p>
+                    <h3>
+                      <a href={`/${post.slug}/`}>{post.title}</a>
+                    </h3>
+                    <p class="older-card__excerpt">
+                      {post.excerpt || getExcerptFromHtml(post.content, 160)}
+                    </p>
+                    <a class="text-link" href={`/${post.slug}/`}>
+                      Leer publicación <span aria-hidden="true">&rarr;</span>
+                    </a>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        <section class="development" aria-labelledby="development-title">
+          <div class="development__inner container">
+            <div class="development__intro">
+              <p class="eyebrow">En desarrollo</p>
+              <h2 id="development-title">Aprendiendo entre código y proyectos.</h2>
+              <p>
+                Cada materia trae nuevos retos, herramientas y formas de resolver problemas. Este cuatrimestre estoy explorando distintas áreas del desarrollo y convirtiendo la teoría en práctica.
+              </p>
+            </div>
+            <div class="development__areas">
+              <article class="development__area">
+                <h3>Estructuras de Datos</h3>
+                <p>Pensar antes de programar.</p>
+                <p>Java · Arreglos · Recursividad · Algoritmos</p>
+              </article>
+              <article class="development__area">
+                <h3>Aplicaciones Móviles</h3>
+                <p>Ideas que llegan a la pantalla.</p>
+                <p>Kotlin · Android · Jetpack Compose</p>
+              </article>
+              <article class="development__area">
+                <h3>Aplicaciones Web</h3>
+                <p>Construyendo para la web.</p>
+                <p>HTML · CSS · JavaScript · SEO</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="contact" id="contacto" aria-labelledby="contact-title">
+          <div class="contact__inner container">
+            <div class="contact__intro">
+              <p class="eyebrow">Contacto</p>
+              <h2 id="contact-title">Conectemos.</h2>
+              <p>
+                Si quieres conocer más sobre mis proyectos, aprendizaje y trabajo como desarrolladora, puedes encontrarme aquí.
+              </p>
+            </div>
+            <address class="contact-links">
+              <a href="https://github.com/253423-boop" target="_blank" rel="noopener noreferrer" aria-label="GitHub: proyectos y código">
+                <span><strong>GitHub</strong>Proyectos y código</span>
+                <b aria-hidden="true">&rarr;</b>
+              </a>
+              <a href="https://www.linkedin.com/in/ivanna-mu%C3%B1oz-hernandez-20373789/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn: perfil profesional">
+                <span><strong>LinkedIn</strong>Perfil profesional</span>
+                <b aria-hidden="true">&rarr;</b>
+              </a>
+              <a href="mailto:253423@it2id.upchiapas.edu.mx" aria-label="Email: contacto">
+                <span><strong>Email</strong>Contacto</span>
+                <b aria-hidden="true">&rarr;</b>
+              </a>
+            </address>
+          </div>
         </section>
       </>
     ) : (
       <>
         <section class="hero landing-hero" aria-labelledby="site-title">
-          <p class="eyebrow">Portafolio profesional</p>
-          <h1 id="site-title">{site.name}</h1>
-          <p>Informacion profesional publicada para esta revision del sitio.</p>
+          <div class="hero__inner container">
+            <div class="hero__content">
+              <p class="eyebrow">Portafolio profesional</p>
+              <h1 id="site-title">{site.name}</h1>
+              <p class="hero__description">Informacion profesional publicada para esta revision del sitio.</p>
+            </div>
+          </div>
         </section>
         {site.posts.length > 0 && (
-          <section aria-labelledby="projects-title">
-            <p class="eyebrow">Contenido publicado</p>
-            <h2 id="projects-title">Proyectos y notas</h2>
-            <div class="card-grid">
-              {site.posts.map((post) => <PublicationCard post={post} />)}
+          <section class="older-entries" aria-labelledby="projects-title">
+            <div class="older-entries__inner container">
+              <div class="section-heading">
+                <p class="eyebrow">Contenido publicado</p>
+                <h2 id="projects-title">Proyectos y notas</h2>
+              </div>
+              <div class="older-entries__grid">
+                {site.posts.map((post) => (
+                  <article class="older-card">
+                    {post.category && <p class="eyebrow">{post.category.name}</p>}
+                    <h3><a href={`/${post.slug}/`}>{post.title}</a></h3>
+                    <p class="older-card__excerpt">{post.excerpt || getExcerptFromHtml(post.content, 140)}</p>
+                    <a class="text-link" href={`/${post.slug}/`}>Leer publicacion <span aria-hidden="true">&rarr;</span></a>
+                  </article>
+                ))}
+              </div>
             </div>
           </section>
         )}

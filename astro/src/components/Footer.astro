@@ -1,11 +1,7 @@
 ---
-const { siteName } = Astro.props;
+const { siteName = "BlogDev" } = Astro.props;
 ---
 
 <footer class="site-footer">
-  <p>{siteName}</p>
+  <div class="container">© 2026 Ivanna Muñoz</div>
 </footer>
-
-<style>
-  .site-footer { border-top: 1px solid #eadfdc; color: #6f6267; font-size: .9rem; padding-block: 1.5rem; }
-</style>

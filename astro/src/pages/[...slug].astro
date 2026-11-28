@@ -3,6 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import { loadSiteSnapshot } from "../data/snapshot.mjs";
+import { formatSpanishDate, getExcerptFromHtml } from "../utils/format.js";
 
 export function getStaticPaths() {
   const site = loadSiteSnapshot();
@@ -12,16 +13,47 @@ export function getStaticPaths() {
 
 const { post } = Astro.props;
 const site = loadSiteSnapshot();
+
+const canonicalUrl = `${site.siteUrl}/${post.slug}/`;
+const postTitle = `${post.title} | BlogDev de Ivanna`;
+const postDescription = post.excerpt || getExcerptFromHtml(post.content, 160);
+const postImage = post.coverImage || "/img/jetpack-compose.webp";
 ---
 
-<BaseLayout title={`${post.title} | ${site.name}`} theme={site.theme}>
+<BaseLayout
+  title={postTitle}
+  description={postDescription}
+  canonicalUrl={canonicalUrl}
+  ogType="article"
+  ogImage={postImage}
+  theme={site.theme}
+  siteUrl={site.siteUrl}
+>
   <Header siteName={site.name} isBlog={true} />
-  <main>
-    <article class="article" aria-labelledby="post-title">
-      <a class="back-link" href="/">Volver a publicaciones</a>
-      {post.category && <p class="eyebrow">{post.category.name}</p>}
-      <h1 id="post-title">{post.title}</h1>
-      <div class="post-content" set:html={post.content}></div>
+  <main class="article-page container">
+    <article class="post">
+      <header class="post__header">
+        {post.category && <p class="eyebrow">{post.category.name}</p>}
+        {post.publishedAt && (
+          <time datetime={post.publishedAt}>{formatSpanishDate(post.publishedAt)}</time>
+        )}
+        <h1 id="post-title">{post.title}</h1>
+      </header>
+      <figure class="post__media">
+        <img
+          src={postImage}
+          width="1200"
+          height="1200"
+          alt={post.title}
+          fetchpriority="high"
+        />
+      </figure>
+      <div class="post__body">
+        <div class="post-content" set:html={post.content}></div>
+        <a class="text-link post__back" href="/#blog">
+          Volver al Blog <span aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
     </article>
   </main>
   <Footer siteName={site.name} />

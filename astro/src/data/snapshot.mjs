@@ -39,7 +39,16 @@ function readPost(value) {
   const category = value.categoria && typeof value.categoria === "object" && typeof value.categoria.nombre === "string"
     ? { name: value.categoria.nombre, slug: typeof value.categoria.slug === "string" ? value.categoria.slug : "" }
     : null;
-  return { title, slug, content, category };
+  const publishedAt = typeof value.fecha_publicacion === "string" && value.fecha_publicacion.trim()
+    ? value.fecha_publicacion.trim()
+    : (typeof value.actualizada_en === "string" && value.actualizada_en.trim() ? value.actualizada_en.trim() : null);
+  const excerpt = typeof value.extracto === "string" && value.extracto.trim()
+    ? value.extracto.trim()
+    : null;
+  const coverImage = typeof value.imagen_portada === "string" && value.imagen_portada.trim()
+    ? value.imagen_portada.trim()
+    : null;
+  return { title, slug, content, category, publishedAt, excerpt, coverImage };
 }
 
 function validatePublicHtml(content) {
@@ -80,16 +89,28 @@ export function loadSiteSnapshot() {
     throw new Error("El snapshot publico no contiene sitio.");
   }
   const name = readRequiredString(snapshot.sitio.nombre, "sitio.nombre");
+  const siteSlug = typeof snapshot.sitio.slug === "string" ? snapshot.sitio.slug : "";
+  const siteUrl = typeof snapshot.sitio.url_publica === "string" && snapshot.sitio.url_publica.trim()
+    ? snapshot.sitio.url_publica.trim()
+    : (process.env.API2_PUBLIC_URL || "https://blogdev-ivanna.vercel.app");
   const posts = Array.isArray(snapshot.publicaciones) ? snapshot.publicaciones.map(readPost) : [];
   const slugs = new Set();
   for (const post of posts) {
     if (slugs.has(post.slug)) throw new Error("El snapshot contiene slugs de publicacion duplicados.");
     slugs.add(post.slug);
   }
+  posts.sort((a, b) => {
+    if (a.publishedAt && b.publishedAt) {
+      return new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime();
+    }
+    return 0;
+  });
   const theme = snapshot.plantilla?.estructura?.tema ?? {};
   return {
     type,
     name,
+    slug: siteSlug,
+    siteUrl,
     posts,
     theme: {
       primaryColor: typeof theme.color_principal === "string" ? theme.color_principal : "#a86f7a",

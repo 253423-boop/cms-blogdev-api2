@@ -1,18 +1,27 @@
 ---
-const { siteName, isBlog } = Astro.props;
+const { siteName = "BlogDev", isBlog = true } = Astro.props;
+const brandText = siteName.toUpperCase() === "BLOGDEV" ? "IVANNA" : siteName;
 ---
 
 <header class="site-header">
-  <a class="brand" href="/">{siteName}</a>
-  <nav aria-label="Principal">
-    <a href="/">Inicio</a>
-    {isBlog && <a href="/#publicaciones">Publicaciones</a>}
-  </nav>
+  <div class="site-header__inner">
+    <a class="brand" href="/#inicio" aria-label={`${siteName}, ir al inicio`}>
+      {brandText}<span>.</span>
+    </a>
+    <button
+      class="menu-toggle"
+      type="button"
+      aria-label="Abrir menú de navegación"
+      aria-controls="site-navigation"
+      aria-expanded="false"
+    >
+      <span></span>
+      <span></span>
+    </button>
+    <nav class="site-nav" id="site-navigation" aria-label="Navegación principal">
+      <a href="/#inicio">Inicio</a>
+      {isBlog && <a href="/#blog">Blog</a>}
+      <a href="/#contacto">Contacto</a>
+    </nav>
+  </div>
 </header>
-
-<style>
-  .site-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: 1.25rem; }
-  .brand { font-weight: 800; text-decoration: none; }
-  nav { display: flex; gap: 1rem; }
-  nav a { text-decoration: none; }
-</style>
